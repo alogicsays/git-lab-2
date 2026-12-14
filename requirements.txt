@@ -1,3 +1,27 @@
+scikit-learn
+pandas
+numpy
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ==================================================
 EXPERIMENT 7: GIT REPOSITORY AND VERSION CONTROL
