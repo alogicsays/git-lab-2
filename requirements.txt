@@ -5,8 +5,8 @@ EXPERIMENT 7: GIT REPOSITORY AND VERSION CONTROL
 
 STEP 1: CONFIGURE GIT AND CREATE LOCAL REPOSITORY
 
-git config --global user.name "Your Name"
-git config --global user.email "your-email@example.com"
+git config --global user.name "alogicsays"
+git config --global user.email "alogicsays@gmail.com"
 git config --global init.defaultBranch main
 
 mkdir git-lab && cd git-lab
