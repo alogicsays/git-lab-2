@@ -20,8 +20,28 @@ numpy
 
 
 
+EXPT-1:
+import urllib.parse
 
 
+def lambda_handler(event, context):
+    # An S3 event can contain one or more records, so loop over them
+    for record in event["Records"]:
+        # 1. Bucket name
+        bucket_name = record["s3"]["bucket"]["name"]
+
+        # 2. File name (key). S3 URL-encodes it, so spaces arrive as "+".
+        file_name = urllib.parse.unquote_plus(record["s3"]["object"]["key"])
+
+        # 3. File size in bytes
+        file_size = record["s3"]["object"]["size"]
+
+        # 4. Print the details so they appear in CloudWatch Logs
+        print(f"Bucket name: {bucket_name}")
+        print(f"File name: {file_name}")
+        print(f"File size (bytes): {file_size}")
+
+    return {"statusCode": 200, "body": "Processed S3 event"}
 
 ==================================================
 EXPERIMENT 7: GIT REPOSITORY AND VERSION CONTROL
