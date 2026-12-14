@@ -20,28 +20,146 @@ numpy
 
 
 
-EXPT-1:
+# EXPERIMENT 1: AUTOMATICALLY INVOKE AWS LAMBDA WHEN A FILE IS UPLOADED TO AMAZON S3
+### STEP 1: SIGN IN TO AWS
+1. Open https://console.aws.amazon.com/
+2. Sign in to the AWS Management Console.
+3. Select the AWS Region. For example, Asia Pacific (Mumbai) – ap-south-1.
+4. Use the same Region for both S3 and Lambda.
+
+### STEP 2: CREATE AN AMAZON S3 BUCKET
+1. Open the Amazon S3 Console: https://console.aws.amazon.com/s3/
+2. Click Create bucket.
+3. Select the general-purpose bucket option if prompted.
+4. Enter a unique bucket name.
+   Example: my-first-lambda-demo-2026-xyz123
+5. Select the Region: Asia Pacific (Mumbai) – ap-south-1.
+6. Keep Block all public access enabled.
+7. Leave the other settings at their defaults.
+8. Click Create bucket.
+9. Verify that the bucket appears in the bucket list.
+
+### STEP 3: UPLOAD A SAMPLE TEXT FILE
+1. Open the S3 bucket created in Step 2.
+2. Click Upload.
+3. Click Add files.
+4. Create a text file named sample.txt on your computer.
+5. Enter the following content:
+
+   Welcome to AWS Cloud Computing.
+   This file is stored in Amazon S3.
+
+6. Save the file.
+7. Select sample.txt in the upload dialog.
+8. Click Upload.
+9. Verify that the file appears in the bucket's Objects list.
+
+### STEP 4: CREATE AN AWS LAMBDA FUNCTION
+1. Open the AWS Lambda Console: https://console.aws.amazon.com/lambda/
+2. Click Create function.
+3. Select Author from scratch.
+4. Enter the following details:
+
+   Function name: S3FileProcessor
+   Runtime: Python 3.12 (or another available supported Python version)
+   Architecture: x86_64
+
+5. Under Permissions, choose Create a new role with basic Lambda permissions.
+6. Click Create function.
+7. Wait for the Lambda function page to open.
+
+### STEP 5: ADD THE LAMBDA FUNCTION CODE
+1. Open the S3FileProcessor function.
+2. Go to the Code tab.
+3. Open lambda_function.py.
+4. Remove the existing sample code.
+5. Enter the following Python code:
+
+```python
 import urllib.parse
 
-
 def lambda_handler(event, context):
-    # An S3 event can contain one or more records, so loop over them
-    for record in event["Records"]:
-        # 1. Bucket name
+    for record in event.get("Records", []):
         bucket_name = record["s3"]["bucket"]["name"]
 
-        # 2. File name (key). S3 URL-encodes it, so spaces arrive as "+".
-        file_name = urllib.parse.unquote_plus(record["s3"]["object"]["key"])
+        file_name = urllib.parse.unquote_plus(
+            record["s3"]["object"]["key"]
+        )
 
-        # 3. File size in bytes
         file_size = record["s3"]["object"]["size"]
 
-        # 4. Print the details so they appear in CloudWatch Logs
-        print(f"Bucket name: {bucket_name}")
-        print(f"File name: {file_name}")
-        print(f"File size (bytes): {file_size}")
+        print("S3 bucket:", bucket_name)
+        print("Uploaded file:", file_name)
+        print("File size:", file_size, "bytes")
 
-    return {"statusCode": 200, "body": "Processed S3 event"}
+    return {
+        "statusCode": 200,
+        "body": "S3 file processed successfully"
+    }
+```
+
+6. Click Deploy to save the code.
+
+### STEP 6: CONNECT THE S3 BUCKET TO LAMBDA
+1. Open the S3FileProcessor Lambda function.
+2. In the Function overview section, click Add trigger.
+3. Select S3 as the trigger source.
+4. Choose the S3 bucket created in Step 2.
+5. Under Event types, select All object create events.
+6. Acknowledge the warning or confirmation if prompted.
+7. Click Add.
+8. Wait for the trigger to be configured.
+
+NOTE: The S3 bucket and Lambda function must be in the same AWS Region.
+
+### STEP 7: TEST THE SETUP
+1. Open the S3 bucket created earlier.
+2. Click Upload.
+3. Upload a new file named test2.txt.
+4. Click Upload.
+5. The new file upload automatically triggers the Lambda function.
+
+### STEP 8: VERIFY THE OUTPUT IN CLOUDWATCH
+1. Open Amazon CloudWatch: https://console.aws.amazon.com/cloudwatch/
+2. Navigate to Logs.
+3. Click Log groups.
+4. Open the log group:
+
+   /aws/lambda/S3FileProcessor
+
+5. Open the latest log stream.
+6. Verify the output.
+
+EXPECTED OUTPUT:
+
+S3 bucket: my-first-lambda-demo-2026-xyz123
+Uploaded file: test2.txt
+File size: 35 bytes
+
+NOTE: The bucket name and file size will vary depending on the actual upload. Logs may take a short time to appear.
+
+## CODE EXPLANATION
+
+1. lambda_handler – Entry point invoked by AWS Lambda.
+2. event – Contains information about the S3 upload event.
+3. bucket_name – Retrieves the S3 bucket name.
+4. file_name – Retrieves the uploaded file name and decodes URL-encoded characters.
+5. file_size – Retrieves the uploaded object's size in bytes.
+6. print() – Writes messages to CloudWatch Logs.
+7. return – Returns a response indicating successful processing.
+
+NOTE: The function reads the event metadata only. It does not download or read the file contents.
+
+## RESULT
+Thus, an AWS Lambda function was successfully configured to trigger automatically whenever a new file is uploaded to an Amazon S3 bucket. The function retrieves the bucket name, uploaded file name, and file size and displays them in Amazon CloudWatch Logs.
+
+## TROUBLESHOOTING
+
+1. If no log stream appears, check whether the S3 trigger exists and whether both services are in the same Region.
+2. Upload a new file after adding the trigger.
+3. If Lambda shows an error, open Lambda → Monitor and inspect the invocation details and CloudWatch logs.
+4. If access is denied, check the permissions of the signed-in AWS identity.
+5. Avoid configuring the same trigger twice.
 
 ==================================================
 EXPERIMENT 7: GIT REPOSITORY AND VERSION CONTROL
