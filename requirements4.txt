@@ -1,0 +1,146 @@
+CMD PROMPT
+==================================================
+EXPERIMENT 7: GIT REPOSITORY AND VERSION CONTROL
+==================================================
+
+git init
+
+git add .
+git commit -m "Initial commit"
+
+git branch -M main
+
+git remote add origin https://github.com/alogicsays/my-project.git
+
+git push -u origin main
+
+
+STEP 1: CONFIGURE GIT AND CREATE LOCAL REPOSITORY
+
+git config --global user.name "alogicsays"
+git config --global user.email "alogicsays@gmail.com"
+git config --global init.defaultBranch main
+
+mkdir git-lab && cd git-lab
+
+git init
+
+echo # Git Lab>README.md
+echo print('Hello Git')>app.py
+
+git status
+git add README.md app.py
+git commit -m "Initial commit"
+git log --oneline
+
+
+STEP 2: CONNECT REMOTE AND PUSH
+
+git remote add origin https://github.com/alogicsays/git-lab.git
+
+git remote -v
+
+git push -u origin main
+
+
+STEP 3: CLONE REPOSITORY
+
+cd %USERPROFILE%
+
+git clone https://github.com/octocat/Hello-World.git
+
+dir Hello-World
+
+git clone https://github.com/alogicsays/git-lab.git teammate
+
+cd teammate
+
+git log --oneline
+
+
+STEP 4: TEAMMATE COMMITS AND PUSHES
+
+cd %USERPROFILE%\teammate
+
+git config user.name "Student Two"
+
+echo Contributor: Student Two>>README.md
+
+git add README.md
+
+git commit -m "Add contributor line"
+
+git push
+
+
+STEP 5: FETCH AND PULL
+
+cd %USERPROFILE%\git-lab
+
+git fetch origin
+
+git status
+
+git log --oneline main..origin/main
+
+git pull origin main
+
+type README.md
+
+
+STEP 6: BRANCH, CHECKOUT AND MERGE
+
+git checkout -b feature-login
+
+echo def login():>login.py
+echo   return 'OK'>>login.py
+
+git add login.py
+
+git commit -m "Add login feature"
+
+git branch
+
+git checkout main
+
+dir
+
+git merge feature-login
+
+dir
+
+
+STEP 7: RESET
+
+echo temp line>>app.py
+
+git commit -am "Wrong commit"
+
+git log --oneline
+
+git reset --soft HEAD~1
+
+git status --short
+
+git reset --hard HEAD
+
+git status --short
+
+git log --oneline
+
+
+STEP 8: DELETE
+
+git push origin feature-login
+
+git branch -d feature-login
+
+git push origin --delete feature-login
+
+git rm login.py
+
+git commit -m "Delete login.py"
+
+git push origin main
+
+git branch -a
