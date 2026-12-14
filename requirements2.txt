@@ -1,0 +1,68 @@
+EXPT 1 - S3 Bucket
+STEP 5: ADD THE LAMBDA FUNCTION CODE
+1. Open the S3FileProcessor function.
+2. Go to the Code tab.
+3. Open lambda_function.py.
+4. Remove the existing sample code.
+5. Enter the following Python code:
+
+import urllib.parse
+def lambda_handler(event, context):
+    for record in event.get("Records", []):
+        bucket_name = record["s3"]["bucket"]["name"]
+
+        file_name = urllib.parse.unquote_plus(
+            record["s3"]["object"]["key"]
+        )
+
+        file_size = record["s3"]["object"]["size"]
+
+        print("S3 bucket:", bucket_name)
+        print("Uploaded file:", file_name)
+        print("File size:", file_size, "bytes")
+
+    return {
+        "statusCode": 200,
+        "body": "S3 file processed successfully"
+    }
+-----------------------------------------------------------------------------------------------
+EXPT CI/CD
+Step 3: Add Bucket Policy
+1. Open the bucket.
+2. Go to **Permissions**.
+3. Scroll down to **Bucket policy**.
+4. Click **Edit**.
+5. Paste the following policy, replacing `<usn>` with your actual USN:
+
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [{
+        "Effect": "Allow",
+        "Principal": "*",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::cicd-<usn>/*"
+    }]
+}
+```
+
+Step 5: Create the index.html File
+1. Open the `dept-site` repository.
+2. Click **Create file**.
+3. Enter file name: `index.html`.
+4. Paste the following HTML code:
+
+```html
+<!DOCTYPE html>
+
+<head>
+    <title>Department of Computer Science and Engineering</title>
+</head>
+
+<body>
+    <h1>BNM Institute of Technology</h1>
+    <h2>Department of Computer Science and Engineering</h2>
+    <p>Version 1</p>
+</body>
+
+</html>
